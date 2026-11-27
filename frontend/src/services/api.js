@@ -1,5 +1,6 @@
-const API_BASE = import.meta.env.VITE_API_URL
-  ? `${import.meta.env.VITE_API_URL.replace(/\/$/, '')}/api`
+const rawApiUrl = import.meta.env.VITE_API_URL?.trim();
+const API_BASE = rawApiUrl
+  ? `${rawApiUrl.startsWith('http') ? rawApiUrl.replace(/\/$/, '') : `https://${rawApiUrl.replace(/\/$/, '')}`}/api`
   : '/api';
 
 export async function fetchHealth() {
