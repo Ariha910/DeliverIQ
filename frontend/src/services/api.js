@@ -1,7 +1,16 @@
-const rawApiUrl = import.meta.env.VITE_API_URL?.trim();
-const API_BASE = rawApiUrl
-  ? `${rawApiUrl.startsWith('http') ? rawApiUrl.replace(/\/$/, '') : `https://${rawApiUrl.replace(/\/$/, '')}`}/api`
-  : '/api';
+const rawApiUrl = import.meta.env.VITE_API_URL?.trim().replace(/\/$/, '');
+let apiOrigin = '';
+if (rawApiUrl) {
+  if (rawApiUrl.startsWith('http')) {
+    apiOrigin = rawApiUrl;
+  } else {
+    const host = rawApiUrl.includes('.') || rawApiUrl.startsWith('localhost')
+      ? rawApiUrl
+      : `${rawApiUrl}.onrender.com`;
+    apiOrigin = `https://${host}`;
+  }
+}
+const API_BASE = apiOrigin ? `${apiOrigin}/api` : '/api';
 
 export async function fetchHealth() {
   const res = await fetch(`${API_BASE}/health`);
