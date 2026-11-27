@@ -1,0 +1,32 @@
+services:
+  - type: web
+    name: deliveriq-backend
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: .
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: ENV
+        value: production
+      - key: DATABASE_URL
+        value: sqlite:////app/data/deliveriq.db
+      - key: CONFIDENCE_MARGIN
+        value: "0.10"
+
+  - type: web
+    name: deliveriq-frontend
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm install --no-audit --no-fund && npm run build
+    staticPublishPath: dist
+    envVars:
+      - key: VITE_API_URL
+        fromService:
+          type: web
+          name: deliveriq-backend
+          property: url
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
