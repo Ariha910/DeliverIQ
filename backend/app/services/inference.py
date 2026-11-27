@@ -157,7 +157,9 @@ class InferenceService:
         # 7. Categorical Encoding
         low_card = self.metadata['low_card']
         if low_card:
-            df = pd.get_dummies(df, columns=[c for c in low_card if c in df.columns], drop_first=True, dtype=int)
+            # Do not use drop_first=True at inference time: on a 1-row DataFrame it drops
+            # the row's only category; reindex(expected_cols) below aligns to training columns.
+            df = pd.get_dummies(df, columns=[c for c in low_card if c in df.columns], drop_first=False, dtype=int)
 
         high_card = self.metadata['high_card']
         if self.target_encoder is not None and high_card:
